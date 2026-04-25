@@ -17,9 +17,9 @@
 
 ## 📖 Overview
 
-This project models a small e-commerce system in **MySQL** — customers browse a catalogue, place orders, and every order can contain many products. Everything needed to stand it up lives in a single, self-contained, idempotent script.
+This project models a small e-commerce system in **MySQL** customers browse a catalogue, place orders and every order can contain many products. Everything needed to stand it up lives in a single, self-contained, idempotent script.
 
-The work goes a step beyond the bare assignment: after the initial schema is built and seeded, it's **normalized** with a dedicated `order_items` table so orders can hold multiple line items, and totals are recalculated to stay consistent.
+The work goes a step beyond the bare assignment: after the initial schema is built and seeded, it's **normalized** with a dedicated `order_items` table so orders can hold multiple line items and totals are recalculated to stay consistent.
 
 </br>
 
@@ -125,21 +125,3 @@ Every required question is numbered in the script to match the task list exactly
 | **Client** | MySQL CLI, Workbench, DBeaver, TablePlus — any works |
 
 </br>
-
-## 👤 Author
-
-Crafted by **Lokesh** as part of an SQL learning assignment.
-
-</br>
-
-## 📝 License
-
-Free to use for educational purposes. Adapt it however helps you learn.
-
-<div align="center">
-
----
-
-*If this helped you, feel free to ⭐ the repo.*
-
-</div>
