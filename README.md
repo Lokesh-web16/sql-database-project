@@ -1,107 +1,145 @@
-# 🛒 E-Commerce SQL Assignment
+<div align="center">
 
-> A MySQL project that models a small online store — customers, products, orders — and answers real business questions with clean, commented queries.
+# 🛍️ E-Commerce SQL Database
+
+### *A clean, production-style MySQL schema that powers a miniature online store.*
+
+[![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![SQL](https://img.shields.io/badge/SQL-Standard-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)](https://en.wikipedia.org/wiki/SQL)
+[![Status](https://img.shields.io/badge/status-complete-success?style=for-the-badge)]()
+[![License](https://img.shields.io/badge/license-Educational-blue?style=for-the-badge)]()
+
+*Schema design · Seed data · 10 business queries · Normalized model — all in one runnable script.*
 
 ---
 
-## 📌 What's This About?
+</div>
 
-This repository is the solution to a classic SQL assignment: build a small e-commerce database from scratch, seed it with believable data, and write queries that answer day-to-day business questions like *"who ordered what?"* and *"which products bring in the most money?"*.
+## 📖 Overview
 
-Everything lives in a single self-contained script — `ecommerce.sql` — that you can drop into MySQL and run end to end.
+This project models a small e-commerce system in **MySQL** — customers browse a catalogue, place orders, and every order can contain many products. Everything needed to stand it up lives in a single, self-contained, idempotent script.
 
----
+The work goes a step beyond the bare assignment: after the initial schema is built and seeded, it's **normalized** with a dedicated `order_items` table so orders can hold multiple line items, and totals are recalculated to stay consistent.
 
-## 🧱 What's Inside the Database
+</br>
+
+## 🗂️ Schema at a Glance
 
 ```
-┌─────────────┐         ┌──────────────┐         ┌───────────────┐
-│  customers  │ 1 ──── ∞│   orders     │ 1 ──── ∞│  order_items  │∞ ──── 1 ┌──────────┐
-│             │         │              │         │               │         │ products │
-│  id         │         │  id          │         │  id           │         │          │
-│  name       │         │  customer_id │         │  order_id     │         │  id      │
-│  email      │         │  order_date  │         │  product_id   │         │  name    │
-│  address    │         │  total_amount│         │  quantity     │         │  price   │
-└─────────────┘         └──────────────┘         │  unit_price   │         │  discount│
-                                                 └───────────────┘         │  description
-                                                                           └──────────┘
+     ┌──────────────┐             ┌──────────────┐             ┌──────────────┐
+     │  customers   │             │    orders    │             │ order_items  │
+     ├──────────────┤   1    ∞   ├──────────────┤   1    ∞   ├──────────────┤
+     │  id   (PK)   │ ─────────► │  id   (PK)   │ ─────────► │  id   (PK)   │
+     │  name        │             │  customer_id │             │  order_id    │
+     │  email       │             │  order_date  │             │  product_id  │──┐
+     │  address     │             │  total_amount│             │  quantity    │  │
+     └──────────────┘             └──────────────┘             │  unit_price  │  │
+                                                               └──────────────┘  │
+                                                                                 │
+                                                        ┌──────────────┐         │
+                                                        │   products   │ ◄───────┘
+                                                        ├──────────────┤
+                                                        │  id   (PK)   │
+                                                        │  name        │
+                                                        │  price       │
+                                                        │  discount    │
+                                                        │  description │
+                                                        └──────────────┘
 ```
 
-- **customers** — one row per shopper
-- **products** — the catalogue, with a `discount` column added later via `ALTER TABLE`
-- **orders** — one row per checkout event
-- **order_items** — introduced during the normalization step; lets one order hold many products
+| Table | Purpose |
+|:--|:--|
+| **customers** | One row per shopper (name, email, address) |
+| **products** | Catalogue of items — `discount` column added later via `ALTER TABLE` |
+| **orders** | Header record for each purchase, linked to a customer |
+| **order_items** | Introduced during normalization — links orders to products with quantity and captured unit price |
 
----
+</br>
 
 ## ⚡ Quick Start
 
-**1.** Make sure MySQL is installed and running. You can check with:
-```bash
-mysql --version
-```
+**Prerequisite** — MySQL 8.x installed and running *(5.7 works too, though `CHECK` constraints only take effect from 8.0.16+).*
 
-**2.** Run the script:
 ```bash
+# Option 1 — from the command line
 mysql -u root -p < ecommerce.sql
 ```
 
-Or open it in **MySQL Workbench** and hit the ⚡ execute button.
+```sql
+-- Option 2 — inside any MySQL client (Workbench / DBeaver / TablePlus)
+SOURCE /path/to/ecommerce.sql;
+```
 
-**3.** Done. The `ecommerce` database now exists, is populated, and the queries have executed inline.
+That's it. The `ecommerce` database now exists, is populated, and every query has executed inline.
 
----
+</br>
 
-## 🎯 Questions Answered (Query Index)
+## 🎯 Queries Answered
 
-The script is divided into clearly labeled sections. Here's the cheat sheet:
+Every required question is numbered in the script to match the task list exactly.
 
-| # | Business Question | Section in SQL |
-|---|---|---|
-| 1 | Who placed an order in the last 30 days? | Q1 |
-| 2 | How much has each customer spent in total? | Q2 |
-| 3 | Bump Product C's price to 45.00 | Q3 |
-| 4 | Add a `discount` column to products | Q4 |
-| 5 | What are the 3 priciest products? | Q5 |
-| 6 | Which customers bought Product A? | Q6 |
-| 7 | Join orders with customer names and dates | Q7 |
-| 8 | Show orders above ₹150 | Q8 |
-| 9 | What's the average order value? | Q9 |
-| ⭐ | Normalize with an `order_items` table | Section 5 |
+| # | Business Question | Technique |
+|:-:|:--|:--|
+| **Q1** | Who placed an order in the last 30 days? | Subquery with `IN` |
+| **Q2** | Total amount spent by each customer | `GROUP BY` + `HAVING` |
+| **Q3** | Update Product C's price to 45.00 | `UPDATE` |
+| **Q4** | Add a `discount` column to products | `ALTER TABLE ... ADD COLUMN` |
+| **Q5** | Top 3 priciest products | `ORDER BY ... LIMIT` |
+| **Q6** | Customers who bought Product A | `EXISTS` + multi-table join |
+| **Q7** | Customer name + order date for every order | `INNER JOIN` |
+| **Q8** | Orders above 150.00 | `WHERE` filter |
+| **Q9** | Average order total | `AVG` aggregate |
+| **⭐** | Normalize with an `order_items` table | Schema refactor |
 
----
+</br>
 
-## 🧠 Interesting Technique Choices
+## 🧠 Design Highlights
 
-A few design decisions that make this script a bit more robust than a bare-minimum solution:
+> *A few decisions that make the script a bit sharper than the minimum.*
 
-- **Idempotent** — script starts with `DROP DATABASE IF EXISTS`, so re-running it is always safe.
-- **Relative dates** — orders use `CURDATE() - INTERVAL n DAY` so the 30-day filter always produces meaningful rows no matter when you run it.
-- **Mixed query styles** — uses subqueries, `EXISTS`, `JOIN`, and `HAVING` at different points to show different SQL idioms.
-- **Self-healing totals** — after creating `order_items`, the `orders.total_amount` column is recalculated from the line items so the data stays internally consistent.
-- **Referential integrity** — foreign keys use appropriate `ON DELETE` behaviour (`CASCADE` where safe, `RESTRICT` to prevent orphaned products).
-- **UTF-8 friendly** — database is created with `utf8mb4` so customer names with accents or emojis work fine.
+- **🔁 Idempotent** — starts with `DROP DATABASE IF EXISTS`, so re-running is always safe.
+- **📅 Relative dates** — orders use `CURDATE() - INTERVAL n DAY`, so the 30-day filter stays meaningful no matter when you run it.
+- **🧩 Variety of SQL idioms** — mixes subqueries, `EXISTS`, `JOIN`, and `HAVING` across queries to show range.
+- **♻️ Self-healing totals** — after `order_items` is introduced, `orders.total_amount` is recomputed from the line items for internal consistency.
+- **🔐 Referential integrity** — foreign keys use thoughtful `ON DELETE` behaviour (`CASCADE` where safe, `RESTRICT` to prevent orphaned products).
+- **🌍 UTF-8 friendly** — built on `utf8mb4`, so accented names and emojis work out of the box.
 
----
+</br>
 
-## 📂 Files
+## 📁 Project Structure
 
 ```
 .
-├── ecommerce.sql   ← the full solution (schema + data + 10 queries)
-├── README.md       ← this file
-└── .gitignore
+├── 📄 ecommerce.sql    # Full solution: schema + seed data + 10 queries + normalization
+├── 📄 README.md        # You're reading it
+└── 📄 .gitignore
 ```
 
----
+</br>
 
-## 🔧 Requirements
+## 🛠️ Requirements
 
-- MySQL 8.x (5.7 should also work, though `CHECK` constraints only took effect in 8.0.16+)
-- Any MySQL client: Workbench, DBeaver, TablePlus, or the plain `mysql` CLI
+| Tool | Version |
+|:--|:--|
+| **MySQL** | 8.x recommended · 5.7 supported |
+| **Client** | MySQL CLI, Workbench, DBeaver, TablePlus — any works |
 
----
+</br>
+
+## 👤 Author
+
+Crafted by **Lokesh** as part of an SQL learning assignment.
+
+</br>
 
 ## 📝 License
 
 Free to use for educational purposes. Adapt it however helps you learn.
+
+<div align="center">
+
+---
+
+*If this helped you, feel free to ⭐ the repo.*
+
+</div>
